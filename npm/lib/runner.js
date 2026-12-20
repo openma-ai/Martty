@@ -27,8 +27,21 @@ function ownAcpBridge() {
   }
 }
 
+const CORDIS_ROOT = Symbol.for('cordis.root')
+
 function appExitOf(ctx) {
-  return ctx.root?.get?.('appExit') ?? ctx.get?.('appExit') ?? ctx.appExit
+  const fromRootSymbol = ctx[CORDIS_ROOT]?.get?.('appExit')
+  if (typeof fromRootSymbol === 'function') return fromRootSymbol
+  const fromCtx = ctx.get?.('appExit')
+  if (typeof fromCtx === 'function') return fromCtx
+  try {
+    const fromLegacyRoot = ctx.root?.get?.('appExit')
+    if (typeof fromLegacyRoot === 'function') return fromLegacyRoot
+  } catch {
+    // Cordis 4.2 moved root to Symbol.for('cordis.root') and throws when reading
+    // uninjected `ctx.root`.
+  }
+  return ctx.appExit
 }
 
 /** @param {object} ctx */
