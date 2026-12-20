@@ -21,6 +21,9 @@ All notable changes to this project are documented here. The project follows
 
 ### Fixed
 
+- Removed the withdrawn `agoragentic-acp` (`agoragentic-mcp@1.3.0`) entry from
+  the bundled ACP Registry snapshot so offline or uncached launches no longer
+  offer it (#182).
 - Profile runner (`dsh --profile martty`) now resolves launcher `appExit` via
   Cordis 4.2's `Symbol.for('cordis.root')` / `ctx.get('appExit')` without
   reading uninjected `ctx.root`, fixing clean exit crashes under

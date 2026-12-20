@@ -41,6 +41,16 @@ test('corrupt disk Registry cache falls back to the bundled official catalog', (
   assert.ok(readAcpRegistrySnapshot(options).some(({ id }) => id === 'antigravity-acp'))
 })
 
+test('bundled official catalog omits the withdrawn Agoragentic entry (#182)', (t) => {
+  const { options } = fixture(t)
+  const entries = readAcpRegistrySnapshot(options)
+  assert.equal(entries.some(({ id }) => id === 'agoragentic-acp'), false)
+  assert.equal(
+    entries.some(({ distributions }) => distributions.some(({ args }) => args.some((arg) => arg.includes('agoragentic-mcp')))),
+    false,
+  )
+})
+
 test('Martty offers its pi-acp package without changing the official catalog', async (t) => {
   const engine = JSON.parse(readFileSync(new URL('../npm/package.json', import.meta.url), 'utf8')).engines.node
   assert.equal(engine, '>=22.19.0')
