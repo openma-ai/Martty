@@ -259,6 +259,45 @@ test('Client exit requests app shutdown before ACP cleanup settles', async () =>
   }
 })
 
+test('Client exit resolves appExit via Cordis 4.2 Symbol.for("cordis.root") without throwing on ctx.root', async () => {
+  await runner.resetProfileRunnerForTests?.()
+  profileHarness.reset()
+  const exitCodes = []
+  const rootCtx = {
+    get(name) {
+      if (name === 'appExit') return (code) => exitCodes.push(code)
+      return undefined
+    },
+  }
+  const ctx = {
+    loader: {
+      async import() {
+        return { nodeAcpStream: profileHarness.nodeAcpStream }
+      },
+    },
+    acpServer: profileHarness.makeServer('host-plugin'),
+    cmdlineArgs: { get: () => [] },
+    tuiClientPlugins: { list: () => [] },
+    [Symbol.for('cordis.root')]: rootCtx,
+    get root() {
+      throw new Error('cannot get property "root" without inject')
+    },
+    appExit() {
+      throw new Error('scoped appExit accessor must not own process shutdown')
+    },
+    effect() {},
+  }
+
+  await runner.apply(ctx)
+  const child = profileHarness.state.clientSpawns[0].child
+  child.exitCode = 0
+  child.emit('exit', 0, null)
+  await new Promise((resolve) => setImmediate(resolve))
+
+  assert.deepEqual(exitCodes, [0])
+  await runner.resetProfileRunnerForTests?.()
+})
+
 test('Host fiber disposal does not turn its Client SIGTERM into app failure', async () => {
   await runner.resetProfileRunnerForTests?.()
   profileHarness.reset()

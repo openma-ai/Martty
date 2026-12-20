@@ -21,6 +21,10 @@ All notable changes to this project are documented here. The project follows
 
 ### Fixed
 
+- Profile runner (`dsh --profile martty`) now resolves launcher `appExit` via
+  Cordis 4.2's `Symbol.for('cordis.root')` / `ctx.get('appExit')` without
+  reading uninjected `ctx.root`, fixing clean exit crashes under
+  `@deepseek-ai/dsh >= 0.3.0-rc.4`.
 - Non-DSH harnesses (e.g. pi via `@openma/pi-acp`) no longer show DSH-only
   status chips (`· standard · Workspace Write`): the preset / permission
   chips render only when the harness actually reports them (demo mode keeps
