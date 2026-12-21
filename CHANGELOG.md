@@ -5,6 +5,8 @@ All notable changes to this project are documented here. The project follows
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-21
+
 ### Added
 
 - Composer shows ACP `AvailableCommand.input.hint` as muted ghost text after a
